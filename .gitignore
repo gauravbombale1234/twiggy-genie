@@ -1,0 +1,28 @@
+# secrets
+.env
+*.env.local
+backend/.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/server.log
+
+# node
+node_modules/
+frontend/dist/
+*.log
+
+# eval run artifacts (latest.* are kept and committed)
+backend/evals/results/*.log
+backend/evals/results/run*.json
+backend/evals/results/run*.md
+backend/evals/results/spot.*
+
+.DS_Store
+*.tsbuildinfo

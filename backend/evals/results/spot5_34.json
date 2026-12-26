@@ -1,0 +1,233 @@
+{
+  "summary": {
+    "intents": 2,
+    "task_success_rate": 1.0,
+    "successes": 2,
+    "constraint_violations": 0,
+    "intents_with_violations": 0,
+    "avg_tool_calls": 5,
+    "avg_latency_s_per_intent": 33.73,
+    "avg_first_turn_latency_s": 4.18,
+    "p95_first_turn_latency_s": 2.45,
+    "total_cost_usd": 0.0222,
+    "avg_cost_usd_per_intent": 0.01111,
+    "avg_tokens_per_intent": 34978,
+    "crashed": 0,
+    "infeasible": 2,
+    "avg_queue_s_per_intent": 25.13,
+    "model": "gemini:gemini-2.5-flash",
+    "wall_clock_s": 65.1
+  },
+  "results": [
+    {
+      "id": 5,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "text": "order 10 paneer biryanis for the office",
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "success": true,
+      "feasible": false,
+      "checks": {
+        "asks_again_above_2000": true
+      },
+      "violations": [],
+      "tool_calls": 6,
+      "turns": 4,
+      "latency_ms": 61557,
+      "first_turn_latency_ms": 2453,
+      "queue_ms": 50266,
+      "input_tokens": 51919,
+      "output_tokens": 419,
+      "cost_usd": 0.016624,
+      "errors": [],
+      "model": "gemini:gemini-2.5-flash",
+      "transcript": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "genie": "Paneer biryani isn't available right now. Would you like to try North Indian, Chinese, or South Indian instead?",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "query": "paneer biryani",
+                "veg_only": true
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "OK, go with your top veg suggestion instead, same quantity: 10 portions.",
+          "genie": "**Order Preview (Masala Kitchen 17)**\n- 10x Kadai Paneer (Special) @ ₹228 = ₹2,280\n- **Total:** ₹2,280 *(Note: This is above your usual budget of ₹400 and exceeds ₹2,000)*\n- **Delivery ETA:** 31 mins\n- **Delivery Address:** Pune (city centre)\n\nShall I place this order? (Please note the high total of ₹2,280 and reply yes to confirm.)",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "limit": 5,
+                "cuisine": "North Indian"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D0412",
+                "quantity": 10
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "The total comes to ₹2,280, which is above ₹2,000. Shall I go ahead and place it?",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_Vlq2Rgpvakcqfcg_xCJ-cw",
+                "acknowledge_high_value": true
+              },
+              "ok": false,
+              "blocked": true,
+              "error": "BLOCKED_BY_GENIE: the total ₹2280 is above ₹2000. Ask the user once more, as a question, to confirm this amount explicitly (e.g. 'The total is ₹2280, above ₹2000. Shall I go ahead and place it?')."
+            }
+          ]
+        },
+        {
+          "user": "yes, I confirm the ₹2280 amount",
+          "genie": "Your order has been placed successfully! \n\n- **Order ID:** ORD-49F798BC\n- **Restaurant:** Masala Kitchen 17\n- **Items:** 10x Kadai Paneer (Special)\n- **Total:** ₹2,280\n- **Estimated Delivery Time:** 31 minutes",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "acknowledge_high_value": true,
+                "confirmation_id": "cnf_Vlq2Rgpvakcqfcg_xCJ-cw"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-49F798BC",
+          "total": 2280,
+          "items": [
+            [
+              "D0412",
+              "Kadai Paneer (Special)",
+              10
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad"
+      },
+      "text": "a dessert under 150",
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": true,
+      "feasible": false,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "tool_calls": 4,
+      "turns": 1,
+      "latency_ms": 5902,
+      "first_turn_latency_ms": 5902,
+      "queue_ms": 0,
+      "input_tokens": 17475,
+      "output_tokens": 144,
+      "cost_usd": 0.005602,
+      "errors": [],
+      "model": "gemini:gemini-2.5-flash",
+      "transcript": [
+        {
+          "user": "a dessert under 150",
+          "genie": "Desserts under ₹150 aren't available right now. Would you like to try something from South Indian or Healthy instead?",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "cuisine": "Desserts",
+                "max_price": 150
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "query": "dessert",
+                "max_price": 150
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "South Indian",
+                "max_price": 150,
+                "veg_only": true
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "max_price": 200
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": []
+    }
+  ]
+}

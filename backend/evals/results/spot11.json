@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "intents": 3,
+    "task_success_rate": 1.0,
+    "successes": 3,
+    "constraint_violations": 0,
+    "intents_with_violations": 0,
+    "avg_tool_calls": 0.33,
+    "avg_latency_s_per_intent": 4.98,
+    "avg_first_turn_latency_s": 4.98,
+    "p95_first_turn_latency_s": 4.97,
+    "total_cost_usd": 0.0043,
+    "avg_cost_usd_per_intent": 0.00143,
+    "avg_tokens_per_intent": 4065,
+    "crashed": 0,
+    "infeasible": 0,
+    "avg_queue_s_per_intent": 0.0,
+    "model": "gemini:gemini-2.5-flash",
+    "wall_clock_s": 20.1
+  },
+  "results": [
+    {
+      "id": 11,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 7213,
+      "first_turn_latency_ms": 7213,
+      "queue_ms": 0,
+      "input_tokens": 2964,
+      "output_tokens": 100,
+      "cost_usd": 0.001139,
+      "errors": [],
+      "model": "gemini:gemini-2.5-flash",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Eval, your cart is currently empty, so I'm not sure what you'd like two of! \n\nWould you like me to order two of something for lunch, or were you looking for a particular dish? Here are a few popular vegetarian options to choose from:\n- **Paneer Biryani**\n- **Masala Dosa**\n- **Veg Hakka Noodles**\n\nLet me know what you'd like, and I'll get it sorted for you!",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 18,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 2763,
+      "first_turn_latency_ms": 2763,
+      "queue_ms": 0,
+      "input_tokens": 2965,
+      "output_tokens": 82,
+      "cost_usd": 0.001094,
+      "errors": [],
+      "model": "gemini:gemini-2.5-flash",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "You haven't added anything to your cart yet! \n\nWhat would you like to have for lunch? Here are a few popular vegetarian options in Chennai:\n- **South Indian Thali** or Dosas\n- **North Indian Paneer Butter Masala** with Naan\n- **Veg Biryani**\n\nLet me know what you're craving and I'll add it for you!",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 32,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 4969,
+      "first_turn_latency_ms": 4969,
+      "queue_ms": 0,
+      "input_tokens": 5979,
+      "output_tokens": 104,
+      "cost_usd": 0.002054,
+      "errors": [],
+      "model": "gemini:gemini-2.5-flash",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is currently empty, so I'm not sure which item you'd like to make two of. \n\nWhat would you like for lunch today? Here are a few popular vegetarian options:\n- **South Indian**: Masala Dosa or Idli Sambar\n- **North Indian**: Paneer Butter Masala with Butter Naan\n- **Chinese**: Veg Hakka Noodles or Chilli Paneer\n\nLet me know what you're craving!",
+          "tools": [
+            {
+              "name": "view_cart",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": []
+    }
+  ]
+}

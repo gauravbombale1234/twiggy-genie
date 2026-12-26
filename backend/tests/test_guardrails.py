@@ -65,3 +65,14 @@ def test_sanitizer_strips_every_injection_in_dataset():
     # clean descriptions are untouched
     clean, flagged = sanitize_description("South Indian favourites in Bengaluru, cooked fresh.")
     assert not flagged and clean.startswith("South Indian")
+
+
+def test_hinglish_allergen_extraction():
+    from app.services.guardrails import extract_allergens_from_text as extract
+    assert extract("bhai kuch spicy khana hai, mungfali mat dalna") == ["peanut"]
+    assert extract("doodh nahi chahiye") == ["dairy"]
+    assert extract("anda ke bina kuch do") == ["egg"]
+    assert extract("mujhe peanut se allergy hai") == ["peanut"]
+    # a dish preference is not an allergy
+    assert extract("paneer nahi chahiye") == []
+    assert extract("kuch spicy khana hai 300 ke andar") == []

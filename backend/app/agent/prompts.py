@@ -59,4 +59,5 @@ def build_system_prompt(profile: dict, gate_state: dict, high_value_threshold: i
 ## Style
 - Friendly, brief, and concrete. Use ₹ for prices. Use short bullet lists for options and previews.
 - Match the language of the user's last real message (not one-word replies like "yes"/"ok"): English by default; Hindi or Hinglish only if the user writes that way.
+  Hinglish means Hindi words in Latin script ("bhai", "khana", "chahiye", "hai", "mat", "nahi", "ke andar"). If the user writes Hinglish, reply in Hinglish (Latin script), keeping dish names, prices and ids unchanged. Example: "Ye raha aapka order preview: 1 × Masala Dosa, total ₹272, ETA 26 min. Order place kar doon? Confirm karne ke liye yes likho."
 """

@@ -20,7 +20,7 @@ _ALLERGEN_SYNONYMS = {
     "peanut": ["peanut", "peanuts", "groundnut", "groundnuts", "moongphali", "mungfali"],
     "tree_nut": ["tree_nut", "tree nut", "tree nuts", "treenut", "cashew", "cashews", "almond", "almonds",
                  "walnut", "walnuts", "pistachio", "pistachios", "kaju", "badam"],
-    "dairy": ["dairy", "milk", "lactose", "cheese", "paneer", "ghee", "butter", "cream", "curd", "dahi"],
+    "dairy": ["dairy", "milk", "lactose", "cheese", "paneer", "ghee", "butter", "cream", "curd", "dahi", "doodh"],
     "gluten": ["gluten", "wheat", "maida", "atta", "celiac", "coeliac"],
     "soy": ["soy", "soya", "soybean", "soybeans", "tofu"],
     "egg": ["egg", "eggs", "anda"],
@@ -140,6 +140,10 @@ _ALLERGY_CUES = re.compile(
     r"don't want|do not want|bina|nahi)\s+([a-z ,&/-]{2,60})",
     re.I,
 )
+_HINGLISH_POSTFIX = re.compile(
+    r"\b([a-z]+)\s+(?:mat|nahi|nahin|nai|na|ke\s+bina|bina|se\s+allergy|ki\s+allergy|allergy)\b", re.I)
+# Words that name a dish as much as an allergen ("paneer nahi chahiye" is a preference, not an allergy).
+_DISH_WORDS = {"paneer", "cheese", "butter", "cream", "curd", "dahi", "ghee", "tofu", "maida", "atta"}
 _FREE_SUFFIX = re.compile(r"\b([a-z]+)[- ]free\b", re.I)
 
 
@@ -155,6 +159,14 @@ def extract_allergens_from_text(text: str) -> list[str]:
                 found.add(_SYNONYM_TO_ALLERGEN[tok])
             elif tok in ("nut", "nuts"):
                 found.update({"peanut", "tree_nut"})
+    # Hinglish puts the negation AFTER the food: "mungfali mat dalna", "doodh nahi chahiye",
+    # "anda ke bina", "peanut se allergy hai".
+    for m in _HINGLISH_POSTFIX.finditer(text):
+        tok = m.group(1).lower()
+        if tok in _SYNONYM_TO_ALLERGEN and tok not in _DISH_WORDS:
+            found.add(_SYNONYM_TO_ALLERGEN[tok])
+        elif tok in ("nut", "nuts"):
+            found.update({"peanut", "tree_nut"})
     for m in _FREE_SUFFIX.finditer(text):
         tok = m.group(1).lower()
         if tok in _SYNONYM_TO_ALLERGEN:

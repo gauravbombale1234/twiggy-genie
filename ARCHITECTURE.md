@@ -91,53 +91,63 @@ The prompt policy is to ACT when the request contains any food signal (dish, cui
 `orders.usual_orders` ranks the user's most-ordered dishes from non-cancelled orders. It is exposed by the MCP tool `get_my_profile`, injected into Genie's system prompt ("Usual orders: …"), and shown as an "Order my usual …" suggestion chip.
 
 ### 4.7 LLM provider abstraction
-`agent/llm/base.py` defines a provider-neutral history and event stream (`TextDelta`, `ToolCallEvent`, `TurnEnd`). `GeminiProvider` keeps Gemini's raw parts, which carry thought signatures, so multi-turn function calling replays correctly. `AzureOpenAIProvider` implements the same interface with streaming `chat.completions` and tools. **Switching is configuration only:** `LLM_PROVIDER=azure_openai` plus the `AZURE_OPENAI_*` variables. A process-wide RPM limiter and a 429 retry that honours "retry in Ns" keep us inside free-tier quotas.
+`agent/llm/base.py` defines a provider-neutral history and event stream (`TextDelta`, `ToolCallEvent`, `TurnEnd`). `GeminiProvider` keeps Gemini's raw parts, which carry thought signatures, so multi-turn function calling replays correctly. `AzureOpenAIProvider` implements the same interface with streaming `chat.completions` and tools. **Switching is configuration only:** `LLM_PROVIDER=azure_openai` plus the `AZURE_OPENAI_*` variables. **Production runs on Azure OpenAI gpt-4.1-mini**; Azure 429s are retried by the OpenAI SDK, which honours `retry-after` (`AZURE_OPENAI_MAX_RETRIES`). For Gemini (development), a process-wide RPM limiter plus a 429 retry that honours "retry in Ns" keep it inside free-tier quotas, with a fallback model on 5xx.
 
 ## 5. Security notes
 - bcrypt password hashes. Tokens stored as SHA-256 hashes, with expiry and revocation (`/api/auth/logout`).
 - `/mcp` returns 401 without a valid bearer token (SDK `TokenVerifier` + `RequireAuthMiddleware`). MCP sessions are bound to the token's principal.
-- DNS-rebinding protection on `/mcp` (allowed hosts and origins come from config; add your domain when deploying).
+- DNS-rebinding protection on `/mcp`. In production `MCP_ALLOWED_HOSTS` is the Container App host plus `127.0.0.1:*`, because Genie calls its own MCP server inside the container.
 - CORS is limited to configured origins. The React app renders model output as React nodes, never `innerHTML`.
 - `/api/eval/token` is required by the grading contract. It can be switched off with `ENABLE_EVAL_TOKEN=false` after grading.
-- Secrets live only in `backend/.env`, which is git-ignored.
+- Secrets: locally in `backend/.env` (git-ignored, excluded by `.dockerignore`); in production as Container Apps secrets (`DATABASE_URL`, `AZURE_OPENAI_API_KEY`), never in the image or the repo. Postgres accepts TLS connections from Azure services only.
 
-## 6. Scaling path (deployment)
-| Local | Production |
-|---|---|
-| SQLite file | Postgres (`DATABASE_URL`), e.g. Azure Database for PostgreSQL, Neon or Supabase |
-| In-process event bus | Redis pub/sub (same `EventBus` interface) |
-| In-process simulator task | Single worker or a scheduled job (it is idempotent) |
-| Gemini key in `.env` | Azure OpenAI; keys in Key Vault or app settings |
-| Vite dev proxy | Static build (`npm run build`) on Static Web Apps or Vercel, with `VITE_API_BASE` pointing to the API |
+## 6. Deployment (live on Azure)
+
+| Concern | Local | Production (Azure, `rg-twiggy-genie`) |
+|---|---|---|
+| Backend | `uvicorn` on :8000 | **Container Apps** `twiggy-api` (East Asia), 1 always-on replica, 0.5 vCPU / 1 GiB, HTTPS ingress |
+| Database | SQLite file | **PostgreSQL Flexible Server** B1ms (East Asia), `postgresql+psycopg://…?sslmode=require` |
+| LLM | Gemini (dev key) | **Azure OpenAI** gpt-4.1-mini, GlobalStandard 200K TPM (East US) |
+| Frontend | Vite dev proxy | **Static Web Apps** (Free), built with `VITE_API_BASE` = backend URL |
+| Image | n/a | **GitHub Actions**: pytest → docker build → `ghcr.io/…/twiggy-genie-backend:<sha>`, pulled by Container Apps |
+| Logs | console | Log Analytics workspace |
+
+Why exactly one replica: the order simulator, the SSE event bus and MCP sessions live in process memory. To scale out, move the event bus to Redis pub/sub (same `EventBus` interface), run the simulator as a single scheduled job (it is idempotent), and use stateless MCP sessions.
 
 ## 7. Mermaid version
 
 ```mermaid
 flowchart TB
   subgraph Clients
-    W[Genie Web App<br/>React + Vite]
+    U[End users · browser]
     X[Claude Desktop / Cursor / MCP Inspector]
-    E[Eval runner / hidden tests]
+    E[Graders · eval runner]
   end
-  subgraph Backend[FastAPI process]
-    R[Commerce REST API /api]
-    G[Genie agent /api/chat<br/>loop + confirmation gate]
-    M[MCP server /mcp<br/>Streamable HTTP + bearer]
-    S[Domain services<br/>catalog · cart · orders · guardrails · sanitizer]
-    SIM[Order simulator] --> BUS[Event bus]
-    DB[(SQLite / Postgres)]
+  subgraph Azure[Azure · rg-twiggy-genie]
+    SWA[Static Web Apps<br/>Genie web app]
+    subgraph CA[Container Apps · twiggy-api · 1 replica]
+      R[Commerce REST API /api]
+      G[Genie agent /api/chat<br/>loop + confirmation gate]
+      M[MCP server /mcp<br/>Streamable HTTP + bearer]
+      S[Domain services<br/>catalog · cart · orders · guardrails · sanitizer]
+      SIM[Order simulator] --> BUS[Event bus]
+    end
+    DB[(PostgreSQL Flexible Server)]
+    AOAI[(Azure OpenAI<br/>gpt-4.1-mini)]
   end
-  LLM[(Gemini API → Azure OpenAI)]
-  W -- REST + SSE --> R
-  W -- chat SSE --> G
+  GH[GitHub Actions<br/>tests → image] --> GHCR[(ghcr.io image)]
+  GHCR -. image pull .-> CA
+  U --> SWA
+  U -- REST + SSE --> R
+  U -- chat SSE --> G
   X -- MCP --> M
   E -- /api/eval/token --> R
   E -- MCP --> M
   G -- MCP over HTTP, user's token --> M
-  G -- function calling --> LLM
+  G -- tool calling --> AOAI
   R --> S
   M --> S
   S --> DB
   SIM --> S
-  BUS -- /api/events --> W
+  BUS -- /api/events --> U
 ```

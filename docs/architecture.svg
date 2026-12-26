@@ -1,160 +1,261 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" font-family="Segoe UI, Inter, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1010" font-family="Segoe UI, Inter, Arial, sans-serif">
   <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
-    </marker>
-    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
-    </marker>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6cbd"/></marker>
+    <marker id="aMcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <marker id="aLlm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker>
+    <marker id="aGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="aCi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
     <style>
-      .t{font-size:15px;font-weight:700;fill:#0f172a}
-      .s{font-size:12px;fill:#334155}
-      .xs{font-size:11px;fill:#475569}
-      .lab{font-size:11px;fill:#334155;font-weight:600}
-      .box{rx:12;ry:12;stroke-width:1.5}
+      .h1{font-size:24px;font-weight:800;fill:#0b3a2a}
+      .sub{font-size:12.5px;fill:#475569}
+      .t{font-size:14px;font-weight:700;fill:#0f172a}
+      .t2{font-size:13px;font-weight:700;fill:#0f172a}
+      .s{font-size:11.5px;fill:#334155}
+      .xs{font-size:10.5px;fill:#475569}
+      .mono{font-family:Consolas, 'Cascadia Mono', monospace;font-size:10.5px;fill:#1e293b}
+      .grp{font-size:12px;font-weight:700;fill:#0f6cbd;letter-spacing:.2px}
+      .reg{font-size:11px;font-weight:700;fill:#64748b;letter-spacing:.4px}
+      .lab{font-size:10.5px;font-weight:600}
+      .card{fill:#ffffff;stroke-width:1.4}
     </style>
   </defs>
-  <rect width="1240" height="860" fill="#f8faf7"/>
-  <text x="30" y="38" font-size="22" font-weight="800" fill="#14532d">Twiggy Genie: system architecture</text>
-  <text x="30" y="60" class="s">Three pieces: Twiggy Commerce API · Twiggy MCP server (/mcp) · Genie web agent, which uses the same MCP tools. One FastAPI process locally.</text>
 
-  <!-- CLIENTS -->
-  <text x="30" y="98" class="lab" fill="#64748b">CLIENTS</text>
-  <rect x="30" y="108" width="330" height="110" class="box" fill="#ecfdf5" stroke="#16a34a"/>
-  <text x="46" y="134" class="t">Genie Web App</text>
-  <text x="46" y="154" class="s">React + Vite + TypeScript</text>
-  <text x="46" y="172" class="xs">Streaming chat · visible tool-call trace · live cart</text>
-  <text x="46" y="188" class="xs">Order tracker · voice in/out · browse · profile</text>
-  <text x="46" y="204" class="xs">"Connect AI" page issues MCP tokens</text>
+  <rect width="1400" height="1010" fill="#f6f8fb"/>
+  <text x="40" y="42" class="h1">Twiggy Genie · production architecture</text>
+  <text x="40" y="64" class="sub">Order food from any MCP-capable AI assistant or from Genie, Twiggy's own agent. One backend serves the Commerce API, the MCP server and Genie, all sharing the same business rules and guardrails.</text>
 
-  <rect x="455" y="108" width="330" height="110" class="box" fill="#eff6ff" stroke="#2563eb"/>
-  <text x="471" y="134" class="t">External AI assistants</text>
-  <text x="471" y="154" class="s">Claude Desktop · Cursor · ChatGPT · MCP Inspector</text>
-  <text x="471" y="172" class="xs">Connect to /mcp with a per-user bearer token</text>
-  <text x="471" y="188" class="xs">Same tools, same guardrails as Genie</text>
+  <!-- ===== CLIENTS ===== -->
+  <rect x="40" y="88" width="400" height="102" rx="12" class="card" stroke="#16a34a"/>
+  <rect x="40" y="88" width="6" height="102" rx="3" fill="#16a34a"/>
+  <text x="60" y="113" class="t">End users · any browser</text>
+  <text x="60" y="133" class="s">Genie web app: streaming chat with a visible tool trace,</text>
+  <text x="60" y="150" class="s">live cart, live order tracking, voice in/out, browse menus,</text>
+  <text x="60" y="167" class="s">profile (diet, allergens, budget), "Connect AI" token page</text>
 
-  <rect x="880" y="108" width="330" height="110" class="box" fill="#fefce8" stroke="#ca8a04"/>
-  <text x="896" y="134" class="t">Eval runner / graders</text>
-  <text x="896" y="154" class="s">evals/run_evals.py · hidden MCP tests</text>
-  <text x="896" y="172" class="xs">POST /api/eval/token {diet, allergens, city, budget}</text>
-  <text x="896" y="188" class="xs">→ fresh user → bearer token for /mcp</text>
+  <rect x="500" y="88" width="400" height="102" rx="12" class="card" stroke="#4f46e5"/>
+  <rect x="500" y="88" width="6" height="102" rx="3" fill="#4f46e5"/>
+  <text x="520" y="113" class="t">External AI assistants</text>
+  <text x="520" y="133" class="s">Claude Desktop · Cursor · MCP Inspector · any MCP client</text>
+  <text x="520" y="150" class="s">Connect to /mcp with a per-user bearer token and get the</text>
+  <text x="520" y="167" class="s">same tools and the same server-side guardrails as Genie</text>
 
-  <!-- BACKEND -->
-  <rect x="20" y="262" width="1200" height="470" rx="18" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="6 5"/>
-  <text x="38" y="288" class="lab" fill="#64748b">BACKEND · FastAPI (Python 3.11) · uvicorn · one process, horizontally scalable later</text>
+  <rect x="960" y="88" width="400" height="102" rx="12" class="card" stroke="#b45309"/>
+  <rect x="960" y="88" width="6" height="102" rx="3" fill="#b45309"/>
+  <text x="980" y="113" class="t">Graders · eval runner</text>
+  <text x="980" y="133" class="s">POST /api/eval/token {diet, allergens, city, budget}</text>
+  <text x="980" y="150" class="s">→ fresh user → bearer token for /mcp (hidden tests)</text>
+  <text x="980" y="167" class="s">evals/run_evals.py: 40 intents end to end through Genie</text>
+
+  <!-- ===== AZURE ===== -->
+  <rect x="20" y="225" width="1360" height="600" rx="16" fill="#eef5fc" stroke="#0f6cbd" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="38" y="819" class="grp">MICROSOFT AZURE · resource group rg-twiggy-genie · Free Trial (spending limit on)</text>
+
+  <!-- Region East Asia -->
+  <rect x="40" y="258" width="1000" height="547" rx="12" fill="#f8fbff" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <text x="420" y="276" class="reg">REGION · EAST ASIA</text>
+
+  <!-- Static Web Apps -->
+  <rect x="60" y="288" width="230" height="122" rx="10" class="card" stroke="#0f6cbd"/>
+  <text x="74" y="310" class="t2">Azure Static Web Apps</text>
+  <text x="74" y="328" class="xs">twiggy-web · Free plan · HTTPS + CDN</text>
+  <text x="74" y="350" class="s">React 18 + Vite + TypeScript</text>
+  <text x="74" y="367" class="s">built with VITE_API_BASE =</text>
+  <text x="74" y="384" class="s">the Container App URL</text>
+  <text x="74" y="401" class="xs">SSE read via fetch (auth header)</text>
+
+  <!-- Why one replica note -->
+  <rect x="60" y="430" width="230" height="118" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="74" y="452" class="t2">Why exactly one replica?</text>
+  <text x="74" y="472" class="s">The order simulator, the SSE</text>
+  <text x="74" y="489" class="s">event bus and MCP sessions</text>
+  <text x="74" y="506" class="s">live in process memory, so</text>
+  <text x="74" y="523" class="s">min = max = 1 (always on,</text>
+  <text x="74" y="540" class="s">never scales to zero)</text>
+
+  <!-- Container App -->
+  <rect x="310" y="282" width="712" height="378" rx="12" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.6"/>
+  <text x="326" y="304" class="t">Azure Container Apps · twiggy-api</text>
+  <text x="326" y="322" class="xs">FastAPI + uvicorn (Python 3.11) · 1 replica · 0.5 vCPU / 1 GiB</text>
 
   <!-- REST -->
-  <rect x="40" y="302" width="300" height="168" class="box" fill="#f0fdf4" stroke="#16a34a"/>
-  <text x="56" y="328" class="t">Commerce REST API  /api</text>
-  <text x="56" y="350" class="xs">auth: signup · login · logout · /me profile</text>
-  <text x="56" y="367" class="xs">/restaurants (filters + ETA) · /menu</text>
-  <text x="56" y="384" class="xs">/cart · /orders/preview · /orders · cancel</text>
-  <text x="56" y="401" class="xs">/events (SSE: live cart + order status)</text>
-  <text x="56" y="418" class="xs">/eval/token (grading contract)</text>
-  <text x="56" y="435" class="xs">/me/mcp-token (30-day MCP token)</text>
-  <text x="56" y="456" class="xs" fill="#15803d">Bearer auth → user · per-user queries</text>
+  <rect x="325" y="345" width="205" height="130" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="337" y="365" class="t2">Commerce REST API</text>
+  <text x="337" y="384" class="mono">/api/auth · /api/me</text>
+  <text x="337" y="400" class="mono">/restaurants (filters+ETA)</text>
+  <text x="337" y="416" class="mono">/cart · /orders/preview</text>
+  <text x="337" y="432" class="mono">/orders · cancel</text>
+  <text x="337" y="448" class="mono">/events (SSE live orders)</text>
+  <text x="337" y="464" class="mono">/eval/token (contract)</text>
 
-  <!-- GENIE -->
-  <rect x="370" y="302" width="420" height="168" class="box" fill="#fff7ed" stroke="#ea580c"/>
-  <text x="386" y="328" class="t">Genie agent  /api/chat (SSE stream)</text>
-  <rect x="386" y="340" width="190" height="56" rx="8" fill="#ffffff" stroke="#fdba74"/>
-  <text x="396" y="360" class="s" font-weight="700">Agent loop</text>
-  <text x="396" y="376" class="xs">LLM ⇄ tool calls, ≤10 steps</text>
-  <text x="396" y="390" class="xs">history + gate state in DB</text>
-  <rect x="586" y="340" width="190" height="56" rx="8" fill="#ffffff" stroke="#fdba74"/>
-  <text x="596" y="360" class="s" font-weight="700">Confirmation gate</text>
-  <text x="596" y="376" class="xs">place_order only after user "yes"</text>
-  <text x="596" y="390" class="xs">2nd yes above ₹2,000 · real cnf id</text>
-  <rect x="386" y="404" width="190" height="56" rx="8" fill="#ffffff" stroke="#fdba74"/>
-  <text x="396" y="424" class="s" font-weight="700">LLM provider (pluggable)</text>
-  <text x="396" y="440" class="xs">Gemini now · Azure OpenAI ready</text>
-  <text x="396" y="454" class="xs">RPM limiter + 429 retry</text>
-  <rect x="586" y="404" width="190" height="56" rx="8" fill="#ffffff" stroke="#fdba74"/>
-  <text x="596" y="424" class="s" font-weight="700">MCP client</text>
-  <text x="596" y="440" class="xs">Streamable HTTP → /mcp</text>
-  <text x="596" y="454" class="xs">with the user's own token</text>
+  <!-- Genie -->
+  <rect x="545" y="345" width="220" height="130" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="557" y="365" class="t2">Genie agent · /api/chat (SSE)</text>
+  <text x="557" y="384" class="s">Agent loop: LLM ⇄ tools, ≤ 10 steps</text>
+  <text x="557" y="401" class="s">Confirmation gate: needs "yes",</text>
+  <text x="557" y="418" class="s">2nd yes above ₹2,000, real cnf id</text>
+  <text x="557" y="435" class="s">MCP client → /mcp (user's token)</text>
+  <text x="557" y="452" class="s">LLM provider: Azure OpenAI</text>
+  <text x="557" y="468" class="xs">(Gemini kept as a fallback provider)</text>
 
   <!-- MCP -->
-  <rect x="820" y="302" width="380" height="168" class="box" fill="#eff6ff" stroke="#2563eb"/>
-  <text x="836" y="328" class="t">Twiggy MCP server  /mcp</text>
-  <text x="836" y="348" class="xs">Official MCP Python SDK (MCPServer) · Streamable HTTP</text>
-  <text x="836" y="365" class="xs">TokenVerifier: bearer → user (401 otherwise)</text>
-  <text x="836" y="384" class="s" font-weight="600">Tools (typed input + output schemas):</text>
-  <text x="836" y="401" class="xs">search_restaurants · get_menu · add_to_cart · view_cart</text>
-  <text x="836" y="417" class="xs">preview_order → confirmation_id · place_order(cnf id)</text>
-  <text x="836" y="433" class="xs">track_order · cancel_order · update_cart_item</text>
-  <text x="836" y="449" class="xs">clear_cart · get_my_profile · list_my_orders</text>
+  <rect x="785" y="345" width="220" height="130" rx="9" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="797" y="365" class="t2">Twiggy MCP server · /mcp</text>
+  <text x="797" y="384" class="s">Official MCP Python SDK</text>
+  <text x="797" y="401" class="s">Streamable HTTP · bearer → user</text>
+  <text x="797" y="418" class="s">12 tools, typed in/out schemas</text>
+  <text x="797" y="435" class="s">preview_order → confirmation_id</text>
+  <text x="797" y="452" class="s">place_order needs a valid cnf id</text>
+  <text x="797" y="468" class="xs">(single use · 5 min · bound to cart)</text>
 
-  <!-- DOMAIN -->
-  <rect x="40" y="500" width="1160" height="140" class="box" fill="#f8fafc" stroke="#475569"/>
-  <text x="56" y="524" class="t">Domain services (app/services): the single source of business rules</text>
-  <g>
-    <rect x="56" y="536" width="170" height="92" rx="8" fill="#fff" stroke="#cbd5e1"/>
-    <text x="66" y="556" class="s" font-weight="700">catalog</text>
-    <text x="66" y="573" class="xs">search filters, sorting</text>
-    <text x="66" y="588" class="xs">ETA = prep + travel(km)</text>
-    <text x="66" y="603" class="xs">open / delivery range</text>
-    <rect x="236" y="536" width="170" height="92" rx="8" fill="#fff" stroke="#cbd5e1"/>
-    <text x="246" y="556" class="s" font-weight="700">cart</text>
-    <text x="246" y="573" class="xs">1 restaurant per cart</text>
-    <text x="246" y="588" class="xs">version bump per change</text>
-    <text x="246" y="603" class="xs">guardrail on every add</text>
-    <rect x="416" y="536" width="190" height="92" rx="8" fill="#fff" stroke="#cbd5e1"/>
-    <text x="426" y="556" class="s" font-weight="700">orders</text>
-    <text x="426" y="573" class="xs">preview → cnf id (5 min, 1 use,</text>
-    <text x="426" y="588" class="xs">bound to user + cart fingerprint)</text>
-    <text x="426" y="603" class="xs">place · track · cancel · usuals</text>
-    <rect x="616" y="536" width="180" height="92" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-    <text x="626" y="556" class="s" font-weight="700">guardrails</text>
-    <text x="626" y="573" class="xs">diet: veg/jain/egg/nonveg</text>
-    <text x="626" y="588" class="xs">allergens (+ synonyms)</text>
-    <text x="626" y="603" class="xs">request can only tighten</text>
-    <rect x="806" y="536" width="180" height="92" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-    <text x="816" y="556" class="s" font-weight="700">sanitizer</text>
-    <text x="816" y="573" class="xs">strips injected sentences</text>
-    <text x="816" y="588" class="xs">from restaurant text,</text>
-    <text x="816" y="603" class="xs">flags description_redacted</text>
-    <rect x="996" y="536" width="190" height="92" rx="8" fill="#fff" stroke="#cbd5e1"/>
-    <text x="1006" y="556" class="s" font-weight="700">simulator + event bus</text>
-    <text x="1006" y="573" class="xs">PLACED→ACCEPTED→PREPARING</text>
-    <text x="1006" y="588" class="xs">→OUT_FOR_DELIVERY→DELIVERED</text>
-    <text x="1006" y="603" class="xs">pushes to /api/events (SSE)</text>
+  <!-- Genie -> MCP -->
+  <line x1="765" y1="410" x2="783" y2="410" stroke="#4f46e5" stroke-width="2" marker-end="url(#aMcp)"/>
+
+  <!-- down arrows into services -->
+  <line x1="427" y1="475" x2="427" y2="488" stroke="#475569" stroke-width="1.6" marker-end="url(#aGray)"/>
+  <line x1="655" y1="475" x2="655" y2="488" stroke="#475569" stroke-width="1.6" marker-end="url(#aGray)"/>
+  <line x1="895" y1="475" x2="895" y2="488" stroke="#475569" stroke-width="1.6" marker-end="url(#aGray)"/>
+
+  <!-- Domain services -->
+  <rect x="325" y="490" width="680" height="72" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+  <text x="337" y="507" class="t2">Domain services · the single source of business rules (REST, MCP and Genie all call these)</text>
+  <g font-size="10.5">
+    <rect x="335" y="515" width="104" height="40" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="343" y="531" font-weight="700" fill="#0f172a">catalog</text><text x="343" y="546" fill="#475569">search · ETA · open</text>
+    <rect x="446" y="515" width="104" height="40" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="454" y="531" font-weight="700" fill="#0f172a">cart</text><text x="454" y="546" fill="#475569">1 restaurant only</text>
+    <rect x="557" y="515" width="104" height="40" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="565" y="531" font-weight="700" fill="#0f172a">orders</text><text x="565" y="546" fill="#475569">preview · place · track</text>
+    <rect x="668" y="515" width="104" height="40" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="676" y="531" font-weight="700" fill="#991b1b">guardrails</text><text x="676" y="546" fill="#7f1d1d">diet · allergens</text>
+    <rect x="779" y="515" width="104" height="40" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="787" y="531" font-weight="700" fill="#991b1b">sanitizer</text><text x="787" y="546" fill="#7f1d1d">drops injections</text>
+    <rect x="890" y="515" width="106" height="40" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="898" y="531" font-weight="700" fill="#0f172a">simulator</text><text x="898" y="546" fill="#475569">lifecycle → SSE</text>
   </g>
 
-  <!-- DB inside backend -->
-  <rect x="40" y="656" width="1160" height="62" class="box" fill="#f1f5f9" stroke="#64748b"/>
-  <text x="56" y="680" class="t">Database: SQLAlchemy 2 · SQLite locally → Postgres (Neon/Supabase/Azure) via DATABASE_URL</text>
-  <text x="56" y="702" class="xs">users(profile) · api_tokens(sha256) · restaurants · dishes · carts · cart_items · order_previews · orders · order_items · chat_sessions</text>
+  <!-- Guards strip -->
+  <rect x="545" y="574" width="460" height="70" rx="9" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.2"/>
+  <text x="557" y="593" class="t2">Guards on every request</text>
+  <text x="557" y="611" class="s">Bearer token → user (SHA-256 at rest) · per-user data isolation</text>
+  <text x="557" y="628" class="s">MCP host allow-list (DNS rebinding) · CORS → Static Web App only</text>
 
-  <!-- EXTERNAL -->
-  <rect x="30" y="770" width="360" height="70" class="box" fill="#fdf4ff" stroke="#a21caf"/>
-  <text x="46" y="796" class="t">LLM: Google Gemini API</text>
-  <text x="46" y="816" class="xs">gemini-2.5-flash (dev) → Azure OpenAI (later)</text>
-  <rect x="440" y="770" width="360" height="70" class="box" fill="#f0fdfa" stroke="#0d9488"/>
-  <text x="456" y="796" class="t">Dataset seed (unchanged)</text>
-  <text x="456" y="816" class="xs">twiggy_genie_v1: 120 restaurants · 3,000 dishes · 40 intents</text>
-  <rect x="850" y="770" width="360" height="70" class="box" fill="#fefce8" stroke="#ca8a04"/>
-  <text x="866" y="796" class="t">Eval reports</text>
-  <text x="866" y="816" class="xs">evals/results/latest.md / .json (graded vs raw dataset)</text>
+  <!-- Postgres -->
+  <rect x="310" y="690" width="450" height="98" rx="10" class="card" stroke="#0f6cbd"/>
+  <text x="324" y="712" class="t2">Azure Database for PostgreSQL · Flexible Server</text>
+  <text x="324" y="731" class="s">twiggy-db1 · Burstable B1ms · PostgreSQL 16 · TLS required</text>
+  <text x="324" y="748" class="s">users · api_tokens · restaurants · dishes · carts · order_previews</text>
+  <text x="324" y="765" class="s">orders · chat_sessions (history + gate state)</text>
+  <text x="324" y="781" class="xs">Firewall: Azure services only · SQLAlchemy 2 + psycopg</text>
 
-  <!-- ARROWS -->
-  <path d="M150,218 L150,300" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <text x="156" y="252" class="lab">REST + SSE</text>
-  <path d="M290,218 C300,260 470,260 480,300" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <text x="330" y="246" class="lab">chat (SSE)</text>
-  <path d="M620,218 C640,260 900,250 930,300" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <text x="812" y="252" class="lab" fill="#1d4ed8">MCP over HTTP + bearer</text>
-  <path d="M1045,218 L1045,300" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <text x="1051" y="252" class="lab" fill="#1d4ed8">MCP</text>
-  <path d="M1000,218 C960,240 360,240 330,300" stroke="#ca8a04" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#g)"/>
-  <text x="525" y="268" class="lab" fill="#b45309">eval: token + Genie chat</text>
-  <path d="M776,432 L818,432" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
-  <text x="772" y="482" class="lab" fill="#1d4ed8">same tools</text>
-  <path d="M190,470 L190,498" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <path d="M1010,470 L1010,498" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <path d="M620,640 L620,654" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
-  <path d="M400,460 L400,488 L231,488 L231,768" stroke="#a21caf" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
-  <text x="240" y="752" class="lab" fill="#86198f">function calling</text>
-  <path d="M620,768 L620,720" stroke="#0d9488" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
-  <text x="628" y="752" class="lab" fill="#0f766e">seed on first start</text>
+  <!-- Log Analytics -->
+  <rect x="60" y="690" width="230" height="98" rx="10" class="card" stroke="#94a3b8"/>
+  <text x="74" y="712" class="t2">Log Analytics workspace</text>
+  <text x="74" y="732" class="s">Container App console and</text>
+  <text x="74" y="749" class="s">system logs for debugging</text>
+  <text x="74" y="769" class="xs">created with the environment</text>
+
+  <!-- services -> postgres -->
+  <line x1="430" y1="562" x2="430" y2="688" stroke="#475569" stroke-width="1.8" marker-end="url(#aGray)"/>
+  <text x="438" y="678" class="lab" fill="#475569">SQL over TLS</text>
+  <!-- logs -->
+  <line x1="318" y1="655" x2="240" y2="688" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#aGray)"/>
+
+  <!-- Region East US -->
+  <rect x="1060" y="258" width="300" height="230" rx="12" fill="#f8fbff" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <text x="1076" y="276" class="reg">REGION · EAST US</text>
+  <rect x="1080" y="290" width="260" height="180" rx="10" class="card" stroke="#9333ea"/>
+  <text x="1094" y="312" class="t2">Azure OpenAI</text>
+  <text x="1094" y="330" class="xs">twiggy-openai · S0</text>
+  <text x="1094" y="353" class="s">Deployment: gpt-4.1-mini</text>
+  <text x="1094" y="370" class="s">GlobalStandard · 200K tokens/min</text>
+  <text x="1094" y="387" class="s">Chat completions with tool calling,</text>
+  <text x="1094" y="404" class="s">streamed token by token</text>
+  <text x="1094" y="424" class="s">429s retried with retry-after</text>
+  <text x="1094" y="441" class="xs">temperature 0.2 · key held as a secret</text>
+  <text x="1094" y="458" class="xs">~$0.006 per eval intent</text>
+
+  <!-- Genie -> Azure OpenAI -->
+  <polyline points="655,345 655,336 1078,336" fill="none" stroke="#9333ea" stroke-width="2" marker-end="url(#aLlm)"/>
+  <text x="1013" y="331" class="lab" fill="#9333ea">tool calls</text>
+
+  <!-- Production config -->
+  <rect x="1060" y="505" width="300" height="190" rx="12" class="card" stroke="#64748b"/>
+  <text x="1076" y="527" class="t2">Production configuration</text>
+  <text x="1076" y="548" class="mono">LLM_PROVIDER=azure_openai</text>
+  <text x="1076" y="565" class="mono">AZURE_OPENAI_DEPLOYMENT=gpt-4.1-mini</text>
+  <text x="1076" y="582" class="mono">MCP_ALLOWED_HOSTS=&lt;app host&gt;,127.0.0.1:*</text>
+  <text x="1076" y="599" class="mono">CORS_ORIGINS=&lt;Static Web App URL&gt;</text>
+  <text x="1076" y="622" class="s">Container Apps secrets (never in the</text>
+  <text x="1076" y="639" class="s">image or repo): DATABASE_URL,</text>
+  <text x="1076" y="656" class="s">AZURE_OPENAI_API_KEY</text>
+  <text x="1076" y="680" class="xs">127.0.0.1 is allowed: Genie calls its own /mcp</text>
+
+  <!-- Live endpoints -->
+  <rect x="1060" y="710" width="300" height="95" rx="12" fill="#ecfdf5" stroke="#16a34a"/>
+  <text x="1076" y="732" class="t2">Live endpoints (HTTPS)</text>
+  <text x="1076" y="751" class="s">Web app · Static Web Apps URL</text>
+  <text x="1076" y="768" class="s">/mcp · /api · /docs · /health</text>
+  <text x="1076" y="785" class="xs">on the Container App URL (see README)</text>
+
+  <!-- ===== CLIENT ARROWS ===== -->
+  <!-- users -> SWA -->
+  <line x1="175" y1="190" x2="175" y2="286" stroke="#0f6cbd" stroke-width="2" marker-end="url(#aBlue)"/>
+  <text x="182" y="216" class="lab" fill="#0f6cbd">loads the app</text>
+  <!-- users -> REST (routed left of the container) -->
+  <polyline points="400,190 400,262 300,262 300,410 323,410" fill="none" stroke="#0f6cbd" stroke-width="2" marker-end="url(#aBlue)"/>
+  <text x="408" y="205" class="lab" fill="#0f6cbd">HTTPS · REST + SSE</text>
+  <text x="408" y="218" class="lab" fill="#0f6cbd">(chat, live orders)</text>
+  <!-- external AI -> MCP -->
+  <line x1="700" y1="190" x2="850" y2="343" stroke="#4f46e5" stroke-width="2" marker-end="url(#aMcp)"/>
+  <text x="745" y="214" class="lab" fill="#4f46e5">MCP · Streamable HTTP + bearer</text>
+  <!-- graders -> MCP -->
+  <line x1="1100" y1="190" x2="960" y2="343" stroke="#b45309" stroke-width="2" marker-end="url(#aGray)"/>
+  <text x="1092" y="214" class="lab" fill="#b45309">eval token + hidden MCP tests</text>
+
+  <!-- ===== BOTTOM: CI/CD, DATA, EVALS ===== -->
+  <rect x="40" y="850" width="640" height="108" rx="12" class="card" stroke="#1f2937"/>
+  <text x="56" y="873" class="t2">GitHub · gauravbombale1234/twiggy-genie (public) · CI/CD</text>
+  <g font-size="10.5">
+    <rect x="55" y="887" width="110" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="65" y="908" font-weight="700" fill="#0f172a">git push</text><text x="65" y="925" fill="#475569">branch main</text>
+    <rect x="180" y="887" width="140" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="190" y="908" font-weight="700" fill="#0f172a">GitHub Actions</text><text x="190" y="925" fill="#475569">pytest: 68 tests</text>
+    <rect x="335" y="887" width="105" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="345" y="908" font-weight="700" fill="#0f172a">docker build</text><text x="345" y="925" fill="#475569">backend/Dockerfile</text>
+    <rect x="455" y="887" width="212" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="465" y="908" font-weight="700" fill="#0f172a">ghcr.io</text><text x="465" y="925" fill="#475569">twiggy-genie-backend:&lt;commit sha&gt;</text>
+  </g>
+  <line x1="165" y1="913" x2="178" y2="913" stroke="#1f2937" stroke-width="1.5" marker-end="url(#aCi)"/>
+  <line x1="320" y1="913" x2="333" y2="913" stroke="#1f2937" stroke-width="1.5" marker-end="url(#aCi)"/>
+  <line x1="440" y1="913" x2="453" y2="913" stroke="#1f2937" stroke-width="1.5" marker-end="url(#aCi)"/>
+
+  <!-- image pull -->
+  <polyline points="600,887 600,838 1030,838 1030,620 1024,620" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#aCi)"/>
+  <text x="1039" y="800" class="lab" fill="#1f2937" font-size="10" transform="rotate(-90 1039 800)">image pull (pinned sha)</text>
+
+  <rect x="700" y="850" width="300" height="108" rx="12" class="card" stroke="#0d9488"/>
+  <text x="716" y="873" class="t2">Dataset (unchanged)</text>
+  <text x="716" y="893" class="s">twiggy_genie_v1: 120 restaurants,</text>
+  <text x="716" y="910" class="s">3,000 dishes, 40 sample intents</text>
+  <text x="716" y="930" class="s">Baked into the image; seeded into</text>
+  <text x="716" y="947" class="s">Postgres on first start</text>
+  <polyline points="745,850 745,790" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#aGray)"/>
+  <text x="739" y="801" class="lab" fill="#0d9488" text-anchor="end">seed on first start</text>
+
+  <rect x="1020" y="850" width="340" height="108" rx="12" class="card" stroke="#b45309"/>
+  <text x="1036" y="873" class="t2">Eval results · run 7 on Azure OpenAI</text>
+  <text x="1036" y="895" class="s">Task success 38/40 (95%)</text>
+  <text x="1036" y="912" class="s">Constraint violations 0 (allergen, diet,</text>
+  <text x="1036" y="929" class="s">budget, unconfirmed order, injection)</text>
+  <text x="1036" y="947" class="xs">avg 2.2 tool calls · $0.006 per intent</text>
+
+  <!-- legend -->
+  <g font-size="10.5" fill="#334155">
+    <line x1="40" y1="987" x2="70" y2="987" stroke="#0f6cbd" stroke-width="2"/><text x="76" y="991">browser HTTPS</text>
+    <line x1="170" y1="987" x2="200" y2="987" stroke="#4f46e5" stroke-width="2"/><text x="206" y="991">MCP (Streamable HTTP)</text>
+    <line x1="340" y1="987" x2="370" y2="987" stroke="#9333ea" stroke-width="2"/><text x="376" y="991">LLM calls</text>
+    <line x1="450" y1="987" x2="480" y2="987" stroke="#475569" stroke-width="2"/><text x="486" y="991">internal / data</text>
+    <line x1="580" y1="987" x2="610" y2="987" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="6 4"/><text x="616" y="991">CI/CD · image</text>
+    <rect x="712" y="980" width="14" height="14" rx="3" fill="#fef2f2" stroke="#fca5a5"/><text x="732" y="991">safety-critical rules, enforced in code</text>
+  </g>
 </svg>

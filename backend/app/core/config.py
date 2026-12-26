@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     azure_openai_deployment: str = ""
     # Leave empty for reasoning deployments (gpt-5, o-series), which reject a temperature
     azure_openai_temperature: float | None = 0.2
+    azure_openai_max_retries: int = 8  # 429s carry retry-after; the SDK waits and retries
 
     @field_validator("azure_openai_temperature", mode="before")
     @classmethod

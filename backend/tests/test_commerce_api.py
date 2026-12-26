@@ -52,6 +52,15 @@ def test_search_filters_and_eta(client, token_for):
                 geo.road_km(lat, lng, *_latlng(client, tok, r["id"])))
 
 
+def test_unknown_cuisine_becomes_keywords(client, token_for):
+    tok = token_for(diet="veg", allergens=["dairy"], city="Bengaluru")
+    res = client.get("/api/restaurants", params={"cuisine": "dinner", "max_price": 350}, headers=auth(tok)).json()
+    assert res["count"] > 0 and "not a cuisine" in res["note"]
+    # A real cuisine still filters strictly.
+    real = client.get("/api/restaurants", params={"cuisine": "Chinese"}, headers=auth(tok)).json()
+    assert all(r["cuisine"] == "Chinese" for r in real["restaurants"])
+
+
 def _latlng(client, tok, rid):
     from app.core.db import session_scope
     from app.models import Restaurant

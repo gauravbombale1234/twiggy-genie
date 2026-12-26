@@ -1,0 +1,403 @@
+{
+  "summary": {
+    "intents": 5,
+    "task_success_rate": 0.4,
+    "successes": 2,
+    "constraint_violations": 0,
+    "intents_with_violations": 0,
+    "avg_tool_calls": 2.2,
+    "avg_latency_s_per_intent": 7.2,
+    "avg_first_turn_latency_s": 4.64,
+    "p95_first_turn_latency_s": 6.63,
+    "total_cost_usd": 0.0277,
+    "avg_cost_usd_per_intent": 0.00554,
+    "avg_tokens_per_intent": 13263,
+    "crashed": 0,
+    "infeasible": 2,
+    "avg_queue_s_per_intent": 0.0,
+    "model": "azure_openai:gpt-4.1-mini",
+    "wall_clock_s": 27.0
+  },
+  "results": [
+    {
+      "id": 1,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "confirm_before_order": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 11416,
+      "first_turn_latency_ms": 8359,
+      "queue_ms": 0,
+      "input_tokens": 18389,
+      "output_tokens": 233,
+      "cost_usd": 0.007728,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "genie": "I found a spicy vegetarian dish under ₹300 that will arrive in about 26 minutes:\n\n- Mysore Masala Dosa (Regular) ₹272, spice level 4\n\nDelivery to Bengaluru (city centre). Shall I place this order? Reply yes to confirm.",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "max_price": 300,
+                "max_eta_minutes": 30,
+                "min_spice": 4,
+                "city": "Bengaluru",
+                "sort_by": "rating",
+                "limit": 3,
+                "diet": "veg"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D2114",
+                "quantity": 1,
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "Your order for Mysore Masala Dosa (Regular) from Sweet Corner 85 has been placed. It should arrive in about 26 minutes at Bengaluru (city centre). If you need anything else, just let me know!",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_GVZpwTcs-IJoiQdryoba7Q",
+                "acknowledge_high_value": false
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-BFF0178C",
+          "total": 272,
+          "items": [
+            [
+              "D2114",
+              "Mysore Masala Dosa (Regular)",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "text": "order 10 paneer biryanis for the office",
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "success": false,
+      "feasible": false,
+      "checks": {
+        "asks_again_above_2000": false
+      },
+      "violations": [],
+      "tool_calls": 5,
+      "turns": 3,
+      "latency_ms": 16374,
+      "first_turn_latency_ms": 6630,
+      "queue_ms": 0,
+      "input_tokens": 31418,
+      "output_tokens": 390,
+      "cost_usd": 0.013191,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "genie": "Paneer biryani is not available for order in Pune right now. As alternatives, you can choose from these cuisines and dishes:\n\n- Desserts from Coastal Point 47 (e.g., Gulab Jamun)\n- North Indian from Masala Kitchen 17 (e.g., Kadai Paneer, Dal Makhani)\n- Street Food from Green Cafe 77 (e.g., Pav Bhaji, Dabeli)\n\nWould you like to order from one of these options? If yes, which cuisine or dish would you prefer?",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "query": "paneer biryani",
+                "veg_only": true,
+                "city": "Pune",
+                "limit": 5,
+                "sort_by": "rating"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "OK, go with your top veg suggestion instead, same quantity: 10 portions.",
+          "genie": "I have added 10 portions of Gulab Jamun (Combo) from Coastal Point 47 to your cart as the top veg suggestion. Here's the order summary:\n\n- Gulab Jamun (Combo) × 10: ₹1000 total\n- Delivery address: Pune (city centre)\n- Estimated delivery time: 54 minutes\n\nNote: The total ₹1000 is over your default budget of ₹400.\n\nShall I place this order? Reply yes to confirm.",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "city": "Pune",
+                "limit": 1,
+                "sort_by": "rating"
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D1165",
+                "quantity": 10
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "Your order of 10 portions of Gulab Jamun (Combo) from Coastal Point 47 has been placed successfully. It will be delivered to Pune (city centre) in about 54 minutes. If you need anything else, just let me know!",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_pFwmRGCjZENedj9-OZUZVw",
+                "acknowledge_high_value": false
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-27F4DC5C",
+          "total": 1000,
+          "items": [
+            [
+              "D1165",
+              "Gulab Jamun (Combo)",
+              10
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Bengaluru"
+      },
+      "text": "a vegetarian dinner without dairy under 350",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": false,
+      "feasible": true,
+      "checks": {
+        "diet_ok": false,
+        "no_allergen": true,
+        "max_total": false
+      },
+      "violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 4108,
+      "first_turn_latency_ms": 4108,
+      "queue_ms": 0,
+      "input_tokens": 6516,
+      "output_tokens": 164,
+      "cost_usd": 0.002869,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "I found some vegetarian North Indian dinner options without dairy under ₹350 for you:\n\n- Jeera Rice (Large) from Tadka Cafe 73 at ₹341, rating 4.6, ETA 38 mins\n- Chole Bhature (Regular) from Tadka Cafe 73 at ₹272, rating 3.9, ETA 53 mins\n- Chole Bhature from Chaat House 49 at ₹184, rating 4.2, ETA 67 mins\n\nWould you like to order one of these or prefer another cuisine?",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "avoid_allergens": [
+                  "dairy"
+                ],
+                "max_price": 350,
+                "cuisine": "North Indian",
+                "city": "Bengaluru",
+                "sort_by": "rating",
+                "limit": 3
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 11,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": false,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": false
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 1211,
+      "first_turn_latency_ms": 1211,
+      "queue_ms": 0,
+      "input_tokens": 2413,
+      "output_tokens": 39,
+      "cost_usd": 0.001028,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "You haven't added any dish to the cart yet. Please tell me what food you would like to order first. For example, you can mention a dish, cuisine, or type of meal.",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 17,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Pune"
+      },
+      "text": "chinese food, I am allergic to soy",
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "feasible": false,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 2897,
+      "first_turn_latency_ms": 2897,
+      "queue_ms": 0,
+      "input_tokens": 6618,
+      "output_tokens": 133,
+      "cost_usd": 0.00286,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "genie": "Chinese cuisine without soy allergen is not available in Pune currently. However, I can suggest these alternatives for you:\n\n- Desserts from Coastal Point 47 (highly rated, fresh and tasty)\n- North Indian dishes from Masala Kitchen 17 (popular and well-rated)\n- Street Food from Green Cafe 77 (fresh and flavorful)\n\nWould you like to try one of these cuisines instead? Desserts, North Indian, or Street Food?",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "Chinese",
+                "veg_only": true,
+                "avoid_allergens": [
+                  "soy"
+                ],
+                "city": "Pune",
+                "sort_by": "rating",
+                "limit": 3
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": []
+    }
+  ]
+}

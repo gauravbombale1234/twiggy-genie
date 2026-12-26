@@ -158,6 +158,16 @@ def search_restaurants(
         note = (note or "") + f" Results for {target_city}; delivery is to the user's saved address in {user.city}, so these may be out of range."
     ulat, ulng = user_location(user) if target_city == user.city else geo.city_center(target_city)
 
+    # A "cuisine" that isn't one (e.g. "dinner", "spicy") would silently filter out everything.
+    # Treat it as search words instead; real cuisines missing from this city still filter (honest 0).
+    if cuisine:
+        known = {c.lower() for c in db.scalars(select(Restaurant.cuisine).distinct())}
+        wanted = cuisine.strip().lower()
+        if not any(wanted in k or k in wanted for k in known):
+            query = f"{query or ''} {cuisine}".strip()
+            note = (note or "") + f" '{cuisine}' is not a cuisine; searched it as keywords instead."
+            cuisine = None
+
     tokens = _tokens(query)
     restaurants = db.scalars(
         select(Restaurant).where(Restaurant.city == target_city).options(selectinload(Restaurant.dishes))

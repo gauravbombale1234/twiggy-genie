@@ -26,3 +26,6 @@ backend/evals/results/spot.*
 
 .DS_Store
 *.tsbuildinfo
+
+# editor
+.vscode/

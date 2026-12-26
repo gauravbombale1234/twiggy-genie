@@ -20,7 +20,7 @@ _Last updated: 26 Dec 2026_
 
 1. **Switch to Azure OpenAI.** Needs the endpoint, key and deployment name. Set `LLM_PROVIDER=azure_openai` plus the `AZURE_*` values in `backend/.env`, update `LLM_INPUT/OUTPUT_COST_PER_M`, then run `python -m evals.run_evals --out run6` and `python -m evals.update_readme --run 6`.
 2. **Deploy.** Use Postgres via `DATABASE_URL` and set `MCP_ALLOWED_HOSTS/ORIGINS` and `VITE_API_BASE`.
-3. **GitHub repo.** It must be public and created after the brief unlocks. Never commit `backend/.env`, which holds the Gemini key.
+3. **GitHub repo**: pushed to https://github.com/gauravbombale1234/twiggy-genie (public, branch `main`). Commit and push future changes.
 
 Note: the Gemini free tier allows 500 requests/day, and one full eval uses about 250–300.
 

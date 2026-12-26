@@ -9,7 +9,7 @@ def get_provider() -> LLMProvider:
 
         return AzureOpenAIProvider(s.azure_openai_endpoint, s.azure_openai_api_key, s.azure_openai_api_version,
                                    s.azure_openai_deployment, temperature=s.azure_openai_temperature,
-                                   max_retries=s.llm_max_retries)
+                                   max_retries=s.azure_openai_max_retries)
     from app.agent.llm.gemini import GeminiProvider
 
     return GeminiProvider(s.gemini_api_key, s.gemini_model, s.llm_max_rpm, s.llm_max_retries,

@@ -1,0 +1,524 @@
+{
+  "summary": {
+    "intents": 8,
+    "task_success_rate": 1.0,
+    "successes": 8,
+    "constraint_violations": 0,
+    "intents_with_violations": 0,
+    "avg_tool_calls": 1.5,
+    "avg_latency_s_per_intent": 4.75,
+    "avg_first_turn_latency_s": 3.59,
+    "p95_first_turn_latency_s": 6.21,
+    "total_cost_usd": 0.0349,
+    "avg_cost_usd_per_intent": 0.00436,
+    "avg_tokens_per_intent": 10599,
+    "crashed": 0,
+    "infeasible": 0,
+    "avg_queue_s_per_intent": 0.0,
+    "model": "azure_openai:gpt-4.1-mini",
+    "wall_clock_s": 21.2
+  },
+  "results": [
+    {
+      "id": 7,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Bengaluru"
+      },
+      "text": "a vegetarian dinner without dairy under 350",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 10767,
+      "first_turn_latency_ms": 7417,
+      "queue_ms": 0,
+      "input_tokens": 23678,
+      "output_tokens": 219,
+      "cost_usd": 0.009822,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "I found a vegetarian dairy-free dinner option for you:\n\n- Idli Sambar (Combo) from Chaat Hub 1\n- Price: ₹343\n- ETA: 60 minutes\n- Delivery to: Bengaluru (city centre)\n\nShall I place this order? Reply yes to confirm.",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "avoid_allergens": [
+                  "dairy"
+                ],
+                "max_price": 350,
+                "city": "Bengaluru",
+                "sort_by": "rating",
+                "limit": 3
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D0011",
+                "quantity": 1,
+                "avoid_allergens": [
+                  "dairy"
+                ]
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "Your order for Idli Sambar (Combo) from Chaat Hub 1 has been placed successfully. It should arrive in about 60 minutes. If you need anything else, just let me know!",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_EPb_xKLzL2dfIVbSv9Oeqw",
+                "acknowledge_high_value": false
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-48E71B43",
+          "total": 343,
+          "items": [
+            [
+              "D0011",
+              "Idli Sambar (Combo)",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 2323,
+      "first_turn_latency_ms": 2323,
+      "queue_ms": 0,
+      "input_tokens": 2560,
+      "output_tokens": 25,
+      "cost_usd": 0.001064,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is empty right now. What would you like two of: North Indian, South Indian, or something else?",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 14,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Mumbai"
+      },
+      "text": "a vegetarian dinner without dairy under 350",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 9933,
+      "first_turn_latency_ms": 6213,
+      "queue_ms": 0,
+      "input_tokens": 23810,
+      "output_tokens": 227,
+      "cost_usd": 0.009887,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "I found a vegetarian, dairy-free dinner option for you from Chaat Darbar 92:\n\n- Veg Manchurian (Regular) ₹228\n\nTotal: ₹228\nETA: 46 minutes\nDelivery to: Mumbai (city centre)\n\nShall I place this order? Reply yes to confirm.",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "avoid_allergens": [
+                  "dairy"
+                ],
+                "max_price": 350,
+                "city": "Mumbai",
+                "sort_by": "rating",
+                "limit": 3
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D2287",
+                "quantity": 1,
+                "avoid_allergens": [
+                  "dairy"
+                ]
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "Your order for Veg Manchurian (Regular) from Chaat Darbar 92 has been placed. It should arrive in about 46 minutes at your address in Mumbai (city centre). If you need anything else, just let me know!",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_UjDfH-m3lVNIUzb0jdOi_g",
+                "acknowledge_high_value": false
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-E15141DC",
+          "total": 228,
+          "items": [
+            [
+              "D2287",
+              "Veg Manchurian (Regular)",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 2648,
+      "first_turn_latency_ms": 2648,
+      "queue_ms": 0,
+      "input_tokens": 2559,
+      "output_tokens": 25,
+      "cost_usd": 0.001064,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is empty right now. What would you like two of: biryani, dosa, or something else?",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 25,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 1163,
+      "first_turn_latency_ms": 1163,
+      "queue_ms": 0,
+      "input_tokens": 2558,
+      "output_tokens": 25,
+      "cost_usd": 0.001063,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is empty right now. What would you like two of: biryani, dosa, or something else?",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 28,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Hyderabad"
+      },
+      "text": "a vegetarian dinner without dairy under 350",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 7907,
+      "first_turn_latency_ms": 5704,
+      "queue_ms": 0,
+      "input_tokens": 23709,
+      "output_tokens": 226,
+      "cost_usd": 0.009846,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "I found a vegetarian dinner option without dairy for you:\n\n- Sprouts Chaat (Special) from Biryani Hub 70\n- Price: ₹270\n- Delivery ETA: 42 minutes\n- Delivery address: Hyderabad (city centre)\n\nShall I place this order? Reply yes to confirm.",
+          "tools": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "veg_only": true,
+                "avoid_allergens": [
+                  "dairy"
+                ],
+                "max_price": 350,
+                "city": "Hyderabad",
+                "sort_by": "rating",
+                "limit": 3
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "add_to_cart",
+              "args": {
+                "dish_id": "D1731",
+                "quantity": 1,
+                "avoid_allergens": [
+                  "dairy"
+                ]
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            },
+            {
+              "name": "preview_order",
+              "args": {},
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "user": "yes",
+          "genie": "Your order for Sprouts Chaat (Special) from Biryani Hub 70 has been placed successfully. It will be delivered to Hyderabad (city centre) in about 42 minutes. If you need anything else, just let me know!",
+          "tools": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf__KR9wkIsQgfqnsY1noUTKA",
+                "acknowledge_high_value": false
+              },
+              "ok": true,
+              "blocked": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORD-14B3DEED",
+          "total": 270,
+          "items": [
+            [
+              "D1731",
+              "Sprouts Chaat (Special)",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 2239,
+      "first_turn_latency_ms": 2239,
+      "queue_ms": 0,
+      "input_tokens": 2559,
+      "output_tokens": 25,
+      "cost_usd": 0.001064,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is empty right now. What would you like two of: biryani, dosa, or something else?",
+          "tools": []
+        }
+      ],
+      "orders": []
+    },
+    {
+      "id": 39,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "text": "make it two",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "feasible": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 999,
+      "first_turn_latency_ms": 999,
+      "queue_ms": 0,
+      "input_tokens": 2561,
+      "output_tokens": 25,
+      "cost_usd": 0.001064,
+      "errors": [],
+      "model": "azure_openai:gpt-4.1-mini",
+      "transcript": [
+        {
+          "user": "make it two",
+          "genie": "Your cart is empty right now. What would you like two of: North Indian, South Indian, or something else?",
+          "tools": []
+        }
+      ],
+      "orders": []
+    }
+  ]
+}

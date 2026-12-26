@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     simulator_step_seconds: float = 20.0  # time between lifecycle transitions
 
     # --- LLM ---
-    llm_provider: Literal["gemini", "azure_openai"] = "gemini"
+    llm_provider: Literal["gemini", "azure_openai"] = "azure_openai"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     gemini_fallback_model: str = "gemini-3.5-flash"  # used when the main model is overloaded (5xx)

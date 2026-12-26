@@ -1,6 +1,6 @@
 # Twiggy Genie: Architecture
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/architecture-azure.png)
 
 Source: [docs/architecture.svg](docs/architecture.svg). A Mermaid version is at the end of this file.
 

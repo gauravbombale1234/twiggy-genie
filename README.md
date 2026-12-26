@@ -6,11 +6,13 @@ The project has three parts:
 
 1. **Twiggy Commerce API**: restaurants, menus, carts, orders and an order-status simulator, seeded from the provided dataset.
 2. **Twiggy MCP server**: remote Streamable HTTP at `/mcp`, with a bearer token per user and 12 typed tools.
-3. **Genie**: a streaming web agent that uses **the same MCP tools**. It shows a visible tool-call trace, a live cart, live order tracking and voice input/output.
+3. **Genie**: a streaming web agent powered by **Azure OpenAI (gpt-4.1-mini)** that uses **the same MCP tools**. It shows a visible tool-call trace, a live cart, live order tracking and voice input/output.
 
-→ Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · diagram: [docs/architecture.png](docs/architecture.png) · plan: [docs/PLAN.md](docs/PLAN.md) · eval report: [backend/evals/results/latest.md](backend/evals/results/latest.md)
+Deployed on **Azure**: Container Apps (backend), Static Web Apps (frontend), PostgreSQL Flexible Server and Azure OpenAI. Images are built by GitHub Actions.
 
-![architecture](docs/architecture.png)
+→ Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · diagram: [docs/architecture-azure.png](docs/architecture-azure.png) · plan: [docs/PLAN.md](docs/PLAN.md) · eval report: [backend/evals/results/latest.md](backend/evals/results/latest.md)
+
+![architecture](docs/architecture-azure.png)
 
 ## 🔴 Live demo (Azure)
 
@@ -34,7 +36,7 @@ Genie runs on **Azure OpenAI gpt-4.1-mini** in production.
 
 ## Run locally
 
-Prerequisites: Python 3.11+, Node 18+, and an LLM key (Azure OpenAI or Gemini).
+Prerequisites: Python 3.11+, Node 18+, and an Azure OpenAI deployment (endpoint, key, deployment name).
 
 ```bash
 # 1) Backend: API + MCP + Genie on http://localhost:8000
@@ -42,7 +44,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env            # macOS/Linux: cp; then set GEMINI_API_KEY
+copy .env.example .env            # macOS/Linux: cp; then fill in the AZURE_OPENAI_* values
 uvicorn app.main:app --port 8000  # creates twiggy.db and seeds 120 restaurants / 3,000 dishes on first start
 
 # 2) Frontend: Genie web app on http://localhost:5173
@@ -61,17 +63,17 @@ API docs: http://localhost:8000/docs · health: http://localhost:8000/health
 | `python -m evals.run_evals` | All 40 intents end to end through Genie (needs the server running and an LLM key) |
 | `npm run build` | Typecheck and build the frontend |
 
-### Switching the LLM to Azure OpenAI
-No code change is needed. In `backend/.env`:
+### LLM configuration (Azure OpenAI)
+Genie uses Azure OpenAI. In `backend/.env`:
 ```
 LLM_PROVIDER=azure_openai
 AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com/
 AZURE_OPENAI_API_KEY=...
 AZURE_OPENAI_DEPLOYMENT=<deployment-name>
 AZURE_OPENAI_TEMPERATURE=0.2   # leave empty for reasoning deployments (gpt-5, o-series)
-LLM_INPUT_COST_PER_M=...   LLM_OUTPUT_COST_PER_M=...
+LLM_INPUT_COST_PER_M=0.40   LLM_OUTPUT_COST_PER_M=1.60   # gpt-4.1-mini, for eval cost reporting
 ```
-Azure 429/5xx responses are retried by the OpenAI SDK (`AZURE_OPENAI_MAX_RETRIES`, default 8), which honours `retry-after`. The Gemini-only `LLM_MAX_RPM` limiter does not apply.
+Azure 429/5xx responses are retried by the OpenAI SDK (`AZURE_OPENAI_MAX_RETRIES`, default 8), which honours `retry-after`. The provider layer is pluggable (`app/agent/llm/`), so another tool-calling LLM can be added without touching the agent.
 
 ### Deployment (Azure)
 

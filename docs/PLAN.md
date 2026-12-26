@@ -17,7 +17,7 @@ Grading focuses on safety: allergens, diet, budget, injected restaurant text, an
 | MCP | Official `mcp` Python SDK v2 (`MCPServer`), Streamable HTTP at `/mcp` | Required transport; built-in bearer `TokenVerifier` |
 | DB | SQLite locally → Postgres via `DATABASE_URL` | No setup locally; the same ORM code runs on Postgres |
 | Agent | Own loop + **MCP client to our own server** | Genie gets no hidden shortcuts and sees exactly what Claude Desktop sees |
-| LLM | Gemini (`gemini-2.5-flash`) now, **Azure OpenAI** later | Provider interface; switching is an env change |
+| LLM | **Azure OpenAI gpt-4.1-mini** in production (Gemini was used during early development) | Provider interface; switching is an env change |
 | Frontend | React 18 + Vite + TS, no UI kit | Small, fast, easy to host statically |
 | Auth | Opaque bearer tokens (hashed), bcrypt passwords | Same token for REST and MCP; revocable |
 

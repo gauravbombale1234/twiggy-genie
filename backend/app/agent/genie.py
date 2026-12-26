@@ -23,7 +23,7 @@ from app.agent import mcp_client
 from app.agent.gate import CART_MUTATING, ConfirmationGate
 from app.agent.llm import get_provider
 from app.agent.llm.base import TextDelta, ToolCallEvent, TurnEnd
-from app.agent.prompts import build_system_prompt
+from app.agent.prompts import build_system_prompt, detect_hinglish
 from app.core.config import get_settings
 
 log = logging.getLogger("twiggy.genie")
@@ -65,6 +65,9 @@ class Genie:
         t0 = time.perf_counter()
         gate = ConfirmationGate(gate_state, self.settings.high_value_threshold)
         gate.on_user_message(message)
+        # Keep the language of the last real message; a bare "yes"/"ok" doesn't change it.
+        if len(message.split()) > 2:
+            gate.state["language"] = "hinglish" if detect_hinglish(message) else "english"
         history.append({"role": "user", "text": message})
         tool_calls = tin = tout = steps = queue_ms = 0
 

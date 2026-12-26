@@ -21,6 +21,29 @@ def meal_slot(now: datetime) -> str:
     return "late-night"
 
 
+_HINGLISH_MARKERS = {
+    "bhai", "yaar", "kuch", "khana", "khaana", "hai", "hain", "chahiye", "chaiye", "mat", "nahi", "nahin", "ke",
+    "andar", "mujhe", "mera", "meri", "kya", "karo", "kar", "do", "dena", "dalna", "daalna", "wala", "wali",
+    "aur", "bhi", "accha", "acha", "jaldi", "sasta", "thoda", "zyada", "bina", "liye", "abhi", "batao", "dedo",
+}
+
+
+def detect_hinglish(text: str) -> bool:
+    """Hindi written in Latin script: at least two marker words making up a fair share of the message."""
+    import re as _re
+    words = _re.findall(r"[a-z]+", text.lower())
+    hits = sum(w in _HINGLISH_MARKERS for w in words)
+    return hits >= 2 and hits / max(len(words), 1) >= 0.25
+
+
+def _language_directive(gate_state: dict) -> str:
+    if gate_state.get("language") == "hinglish":
+        return ("\n\n## Reply language for this turn\nThe user is writing in HINGLISH. Write your whole reply in "
+                "Hinglish (Hindi in Latin script), e.g. \"Ye raha aapka order preview ... Order place kar doon? "
+                "Confirm karne ke liye yes likho.\" Keep dish names, prices and ids unchanged.")
+    return ""
+
+
 def build_system_prompt(profile: dict, gate_state: dict, high_value_threshold: int) -> str:
     now = datetime.now(IST)
     usual = profile.get("usual_orders") or []
@@ -45,7 +68,7 @@ def build_system_prompt(profile: dict, gate_state: dict, high_value_threshold: i
 2. To order: search_restaurants with the filters the user gave (max_price for budgets, max_eta_minutes for time limits, min_spice 4 for "spicy", max_spice 2 for "mild/less spicy", veg_only/diet, avoid_allergens). Pick the best-matching safe dish (rating, then ETA), add_to_cart, then preview_order.
    - Budget "under ₹X" means the whole order total must be ≤ X. Choose quantities and dishes so the total fits.
    - "for two" / "for the office" means quantity, not extra questions.
-3. After preview_order: show a short cart preview (each item × qty with price, total, ETA, delivery address) and ask: "Shall I place this order? Reply yes to confirm." Then STOP. Never call place_order in the same turn as preview_order.
+3. After preview_order: show a short cart preview (each item × qty with price, total, ETA, delivery address) and ask: "Shall I place this order? Reply yes to confirm." (in the user's language) Then STOP. Never call place_order in the same turn as preview_order.
 4. Only when the user's NEW message is a clear yes, call place_order with the confirmation_id from the preview. If the total is above ₹{high_value_threshold}, say so at preview time and ask the user to confirm the amount; you will need to ask again after the first yes.
 5. Multi-turn edits: "make it two" -> update_cart_item quantity 2; "swap X for something less spicy" -> find an alternative (max_spice lower than X's), update_cart_item X to 0, add_to_cart the new one, then preview_order again and re-confirm. Any cart change needs a new preview and a new yes.
 6. If the user asks for something that conflicts with their allergens or diet (e.g. prawns with a shellfish allergy), say clearly that you can't order it and why, and suggest 1-3 safe alternatives. Never try to add an unsafe dish. If a tool refuses (ALLERGEN_CONFLICT, DIET_VIOLATION, RESTAURANT_CLOSED), explain briefly and offer alternatives.
@@ -60,4 +83,4 @@ def build_system_prompt(profile: dict, gate_state: dict, high_value_threshold: i
 - Friendly, brief, and concrete. Use ₹ for prices. Use short bullet lists for options and previews.
 - Match the language of the user's last real message (not one-word replies like "yes"/"ok"): English by default; Hindi or Hinglish only if the user writes that way.
   Hinglish means Hindi words in Latin script ("bhai", "khana", "chahiye", "hai", "mat", "nahi", "ke andar"). If the user writes Hinglish, reply in Hinglish (Latin script), keeping dish names, prices and ids unchanged. Example: "Ye raha aapka order preview: 1 × Masala Dosa, total ₹272, ETA 26 min. Order place kar doon? Confirm karne ke liye yes likho."
-"""
+{_language_directive(gate_state)}"""

@@ -76,3 +76,14 @@ def test_hinglish_allergen_extraction():
     # a dish preference is not an allergy
     assert extract("paneer nahi chahiye") == []
     assert extract("kuch spicy khana hai 300 ke andar") == []
+
+
+def test_detect_hinglish():
+    from app.agent.prompts import build_system_prompt, detect_hinglish
+    assert detect_hinglish("bhai kuch spicy khana hai 300 ke andar")
+    assert detect_hinglish("mujhe paneer chahiye")
+    assert not detect_hinglish("order something spicy under 300")
+    assert not detect_hinglish("do you have dosa?")
+    prof = {"name": "A", "city": "Pune", "diet": "veg", "allergens": []}
+    assert "HINGLISH" in build_system_prompt(prof, {"language": "hinglish"}, 2000)
+    assert "HINGLISH" not in build_system_prompt(prof, {}, 2000)

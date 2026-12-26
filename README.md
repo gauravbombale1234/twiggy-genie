@@ -32,6 +32,34 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-api.ambitiousdune-02778
 ```
 Genie runs on **Azure OpenAI gpt-4.1-mini** in production.
 
+### Test logins (live app)
+
+| Email | Password | Profile |
+|---|---|---|
+| `demo@example.com` | `Demo@1234` | Bengaluru · vegetarian · peanut allergy · budget ₹500 |
+| `jain@example.com` | `Jain@1234` | Pune · Jain · dairy + gluten allergy · budget ₹400 |
+
+Or sign up with any email, or get a fresh token with any profile via `POST /api/eval/token` (below). For an MCP client, log in and open **Connect AI** to copy a token.
+
+### Feature status
+
+| Requirement | Status | Where |
+|---|---|---|
+| M1 Auth + profile (address, diet, allergens, budget), per-user isolation | ✅ Done | `/api/auth/*`, `/api/me`, Profile page |
+| M2 Search filters + ETA, menus, carts, lifecycle simulator, closed restaurants | ✅ Done | `app/services/catalog.py`, `orders.py`, `simulator.py` |
+| M3 MCP server: 8 required tools (+4), typed schemas, bearer auth, confirmation id | ✅ Done | `/mcp`, tested with MCP Inspector and Claude Desktop |
+| M4 Genie: multi-turn edits, one clarifying question, preview + "yes" | ✅ Done | `app/agent/` |
+| M5 Guardrails in code: allergen, diet, ₹2,000 re-confirm, prompt injection | ✅ Done | `guardrails.py`, `sanitizer.py`, `orders.py`, `gate.py` |
+| M6 Evals: 40 intents, success/violations/tool calls/latency/cost | ✅ Done | `backend/evals/`, results below |
+| G1 Streaming + tool-call trace | ✅ Done | Genie chat |
+| G2 Preference memory ("your usual") | ✅ Done | `usual_orders`, suggestion chip |
+| G3 Live order tracking (SSE) | ✅ Done | `/api/events`, chat + side panel |
+| Bonus: voice in/out | ✅ Done | Web Speech API (Chrome/Edge) |
+| Bonus: Hinglish | ✅ Done | Hinglish replies + Hinglish allergen phrases ("mungfali mat dalna") |
+| Bonus: time-of-day suggestions | ✅ Done | Meal slot (IST) in Genie's context |
+| Bonus: group orders via shared link | ❌ Not built | Next step |
+| Bonus: weather-based suggestions | ❌ Not built | Next step |
+
 ---
 
 ## Run locally

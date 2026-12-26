@@ -114,7 +114,22 @@ The prompt policy is to ACT when the request contains any food signal (dish, cui
 
 Why exactly one replica: the order simulator, the SSE event bus and MCP sessions live in process memory. To scale out, move the event bus to Redis pub/sub (same `EventBus` interface), run the simulator as a single scheduled job (it is idempotent), and use stateless MCP sessions.
 
-## 7. Mermaid version
+## 7. Trade-offs
+
+| Decision | Why | Cost / what I'd change at scale |
+|---|---|---|
+| One FastAPI process serves REST, MCP and Genie | One codebase and one deploy; every entry point shares the same domain services, so rules can't drift | Must run as exactly one replica (in-memory simulator, event bus, MCP sessions). Scale-out: Redis pub/sub, a scheduled simulator job, stateless MCP |
+| Genie calls its own MCP server over HTTP (not the services directly) | Genie gets exactly what Claude, Cursor or the graders get, so the agent is a real MCP client and a test of the server | One extra local HTTP hop per tool call (a few ms) |
+| Confirmation id + high-value ack enforced on the server | An LLM can be tricked or wrong; the server decides whether an order can be placed | An MCP client can still auto-confirm on the user's behalf; Genie adds a code-level "yes" gate on top |
+| Guardrails only tighten (profile ∪ request) | A request or injected text can never loosen allergens or diet | A user who wants to relax a rule must edit their profile |
+| Sanitize restaurant text (drop instruction-like sentences) | Injected descriptions never reach the model | Regex-based: may over-redact unusual but harmless text |
+| Opaque bearer tokens (SHA-256 at rest), not JWT | Revocable, simple, works as the MCP bearer token | One DB lookup per request |
+| Postgres via SQLAlchemy, SQLite locally | Zero setup locally; same ORM code in production | SQLite isn't suitable for concurrent multi-replica writes |
+| Pluggable LLM provider (Azure OpenAI in production, Gemini in development) | Switching is configuration only | Prompt tuned per model (gpt-4.1-mini needed a worked clarifying-question example) |
+| gpt-4.1-mini | Fast (~17 s first turn incl. tools), cheap ($0.006/intent), only chat model with trial quota | A larger model would follow instructions more tightly |
+| Image built by GitHub Actions → ghcr.io | Azure free trial blocks registry builds; also runs all tests before every image | Deploy to Container Apps is still a manual `az containerapp update` |
+
+## 8. Mermaid version
 
 ```mermaid
 flowchart TB

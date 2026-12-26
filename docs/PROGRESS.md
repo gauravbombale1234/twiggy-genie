@@ -16,13 +16,18 @@ _Last updated: 26 Dec 2026_
 - **Azure provider hardened**: temperature optional (`AZURE_OPENAI_TEMPERATURE`, empty for gpt-5/o-series), SDK retries via `LLM_MAX_RETRIES`, tools field omitted when empty.
 - **Docs**: `docs/PLAN.md`, `docs/architecture.svg/.png`, `ARCHITECTURE.md`, `README.md`.
 
+## Deployed (26 Dec 2026)
+
+- Web app: https://victorious-river-06f6faa00.4.azurestaticapps.net
+- Backend / MCP: https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/mcp
+- Resource group `rg-twiggy-genie` (free trial, spending limit on): Azure OpenAI gpt-4.1-mini (East US), Postgres B1ms + Container Apps + Static Web Apps (East Asia). Trial restrictions: Postgres blocked in Central India and most regions; ACR Tasks blocked, so the image is built by GitHub Actions and pulled from ghcr.io.
+- Eval run 7 on Azure OpenAI: 38/40, 0 violations. Live checks passed: eval token, MCP tools/list, fake confirmation rejected, a full chat order on the live site.
+
 ## Remaining
 
-1. **Switch to Azure OpenAI.** Needs the endpoint, key and deployment name. Set `LLM_PROVIDER=azure_openai` plus the `AZURE_*` values in `backend/.env`, update `LLM_INPUT/OUTPUT_COST_PER_M`, then run `python -m evals.run_evals --out run6` and `python -m evals.update_readme --run 6`.
-2. **Deploy.** Use Postgres via `DATABASE_URL` and set `MCP_ALLOWED_HOSTS/ORIGINS` and `VITE_API_BASE`.
-3. **GitHub repo**: pushed to https://github.com/gauravbombale1234/twiggy-genie (public, branch `main`). Commit and push future changes.
-
-Note: the Gemini free tier allows 500 requests/day, and one full eval uses about 250–300.
+1. Set a budget alert ($50) in Cost Management, and note the trial end date (30 days). Upgrade to pay-as-you-go before then if the review is later.
+2. Optional bonus: group orders via a shared link.
+3. If GitHub still lists "claude" as a contributor after ~1 day (cache from the first, rewritten commit), recreate the repo and push again.
 
 ## How to start the app
 

@@ -12,11 +12,29 @@ The project has three parts:
 
 ![architecture](docs/architecture.png)
 
+## 🔴 Live demo (Azure)
+
+| What | URL |
+|---|---|
+| **Genie web app** | https://victorious-river-06f6faa00.4.azurestaticapps.net |
+| **MCP endpoint** (Streamable HTTP, bearer token) | `https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/mcp` |
+| **Test token** (eval contract) | `POST https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/api/eval/token` |
+| API docs / health | https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/docs · https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/health |
+
+Get a token and list the MCP tools:
+```bash
+curl -X POST https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/api/eval/token -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+npx @modelcontextprotocol/inspector --cli https://twiggy-api.ambitiousdune-027788b4.eastasia.azurecontainerapps.io/mcp --transport http \
+  --header "Authorization: Bearer <token>" --method tools/list
+```
+Genie runs on **Azure OpenAI gpt-4.1-mini** in production.
+
 ---
 
 ## Run locally
 
-Prerequisites: Python 3.11+, Node 18+, and a Gemini API key.
+Prerequisites: Python 3.11+, Node 18+, and an LLM key (Azure OpenAI or Gemini).
 
 ```bash
 # 1) Backend: API + MCP + Genie on http://localhost:8000
@@ -39,7 +57,7 @@ API docs: http://localhost:8000/docs · health: http://localhost:8000/health
 | Command | What it does |
 |---|---|
 | `python -m scripts.seed --reset` | Drop all tables and reseed from `twiggy_genie_v1/` |
-| `python -m pytest` | 63 backend tests (no LLM needed) |
+| `python -m pytest` | 68 backend tests (no LLM needed) |
 | `python -m evals.run_evals` | All 40 intents end to end through Genie (needs the server running and an LLM key) |
 | `npm run build` | Typecheck and build the frontend |
 
@@ -54,6 +72,21 @@ AZURE_OPENAI_TEMPERATURE=0.2   # leave empty for reasoning deployments (gpt-5, o
 LLM_INPUT_COST_PER_M=...   LLM_OUTPUT_COST_PER_M=...
 ```
 Azure 429/5xx responses are retried by the OpenAI SDK (`AZURE_OPENAI_MAX_RETRIES`, default 8), which honours `retry-after`. The Gemini-only `LLM_MAX_RPM` limiter does not apply.
+
+### Deployment (Azure)
+
+| Part | Azure service | Notes |
+|---|---|---|
+| Backend (API + `/mcp` + Genie) | **Container Apps**, East Asia | 1 always-on replica (min = max = 1): the order simulator, SSE event bus and MCP sessions live in process memory |
+| Database | **PostgreSQL Flexible Server** (B1ms), East Asia | `DATABASE_URL=postgresql+psycopg://…?sslmode=require`; seeded on first start; firewall allows Azure services only |
+| Frontend | **Static Web Apps** (Free) | Built with `VITE_API_BASE=<backend URL>` |
+| LLM | **Azure OpenAI** gpt-4.1-mini (GlobalStandard) | |
+| Image | **GitHub Actions** → `ghcr.io/gauravbombale1234/twiggy-genie-backend` | [workflow](.github/workflows/backend-image.yml) runs the tests, then builds [backend/Dockerfile](backend/Dockerfile) |
+
+Secrets (`DATABASE_URL`, `AZURE_OPENAI_API_KEY`) are Container Apps secrets, not plain environment variables. The production environment also sets `MCP_ALLOWED_HOSTS` (the app's host plus `127.0.0.1:*`, because Genie calls its own MCP server inside the container), `MCP_ALLOWED_ORIGINS` and `CORS_ORIGINS` (the Static Web App URL).
+
+Release a new backend version: push to `main` (Actions builds `:<sha>`), then
+`az containerapp update -g rg-twiggy-genie -n twiggy-api --image ghcr.io/gauravbombale1234/twiggy-genie-backend:<sha>`.
 
 ---
 

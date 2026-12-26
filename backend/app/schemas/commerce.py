@@ -58,6 +58,8 @@ class MenuResult(BaseModel):
     user_constraints: dict
     dishes: list[DishOut]
     hidden_unsafe_count: int = 0
+    deliverable: bool = True
+    note: str | None = None
 
 
 class CartLine(BaseModel):

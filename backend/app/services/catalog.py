@@ -309,9 +309,15 @@ def get_menu(
     safe = [d for d in dishes if d.safe_for_you]
     eta = min((d.eta_minutes or 0) for d in safe) if safe else geo.eta_minutes(
         min((d.prep_minutes for d in r.dishes), default=15), dist)
+    deliverable = dist <= get_settings().max_delivery_km
+    note = None if deliverable else (
+        f"{r.name} is in {r.city}, {dist:.0f} km from the user's address in {user.city}: it does not deliver there, "
+        "so its dishes can't be ordered. Suggest restaurants in the user's city.")
     return MenuResult(
         restaurant=restaurant_out(r, dist, eta, min((d.price for d in safe), default=None)),
         user_constraints={"diet": eff_diet, "avoid_allergens": eff_allergens},
         dishes=dishes,
         hidden_unsafe_count=hidden,
+        deliverable=deliverable,
+        note=note,
     )

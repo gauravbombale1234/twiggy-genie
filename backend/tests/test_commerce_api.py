@@ -114,13 +114,17 @@ def test_confirmation_flow(client, token_for):
     # a newer preview supersedes older ones
     p2 = client.post("/api/orders/preview", headers=h).json()
     p3 = client.post("/api/orders/preview", headers=h).json()
-    assert client.post("/api/orders", json={"confirmation_id": p2["confirmation_id"]}, headers=h).json()["error"]["code"] == "CONFIRMATION_EXPIRED"
+    assert client.post("/api/orders", json={"confirmation_id": p2["confirmation_id"]}, headers=h).json()["error"]["code"] == "CONFIRMATION_SUPERSEDED"
     # another user can't use my confirmation id
     other = auth(token_for())
     assert client.post("/api/orders", json={"confirmation_id": p3["confirmation_id"]}, headers=other).json()["error"]["code"] == "INVALID_CONFIRMATION"
     # happy path, then single use
     o = client.post("/api/orders", json={"confirmation_id": p3["confirmation_id"]}, headers=h)
     assert o.status_code == 201 and o.json()["status"] == "PLACED" and o.json()["total"] == p3["total"]
+    # placed orders keep the dish's real safety data (diet, spice, allergens), same as the preview
+    assert [(i["veg_type"], i["spice_level"], i["allergens"]) for i in o.json()["items"]] == \
+        [(i["veg_type"], i["spice_level"], i["allergens"]) for i in p3["items"]]
+    assert all(i["veg_type"] for i in o.json()["items"])
     assert client.post("/api/orders", json={"confirmation_id": p3["confirmation_id"]}, headers=h).json()["error"]["code"] == "CONFIRMATION_USED"
     assert client.get("/api/cart", headers=h).json()["items"] == []
 
@@ -173,3 +177,27 @@ def test_per_user_isolation(client, token_for):
     assert client.get(f"/api/orders/{oid}", headers=b).status_code == 404
     assert client.post(f"/api/orders/{oid}/cancel", headers=b).status_code == 404
     assert client.get("/api/cart", headers=b).json()["items"] == []
+
+
+def test_combined_violation_mentions_both(client, token_for):
+    from app.core.db import session_scope
+    from app.models import Dish
+    with session_scope() as db:
+        d = next(d for d in db.query(Dish).all() if d.veg_type == "nonveg" and d.allergens)
+        dish_id, allergen = d.id, d.allergens[0]
+    tok = token_for(diet="veg", allergens=[allergen])
+    r = client.post("/api/cart/items", json={"dish_id": dish_id}, headers=auth(tok)).json()["error"]
+    assert r["code"] == "DIET_VIOLATION" and allergen.replace("_", " ") in r["message"].replace("_", " ")
+
+
+def test_menu_flags_out_of_range_restaurant(client, token_for):
+    tok = token_for(city="Pune")
+    far = client.get("/api/restaurants/R007/menu", headers=auth(tok)).json()  # R007 is in Bengaluru
+    assert far["deliverable"] is False and "does not deliver" in far["note"]
+
+
+def test_preview_warns_without_street_address(client, token_for):
+    h = auth(token_for())
+    client.post("/api/cart/items", json={"dish_id": "D0001"}, headers=h)
+    p = client.post("/api/orders/preview", headers=h).json()
+    assert any("No street address" in w for w in p["warnings"])

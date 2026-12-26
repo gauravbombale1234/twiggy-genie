@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
 from app.core.security import new_confirmation_id
-from app.models import Cart, Order, OrderItem, OrderPreview, User
+from app.models import Cart, Dish, Order, OrderItem, OrderPreview, User
 from app.schemas.commerce import CartLine, OrderList, OrderOut, PreviewOut
 from app.services import cart as cart_svc
 from app.services import catalog, guardrails
@@ -99,6 +99,9 @@ def preview_order(db: Session, user: User) -> PreviewOut:
     warnings = []
     if high_value:
         warnings.append(f"HIGH VALUE: total ₹{total} is above ₹{s.high_value_threshold}. Ask the user to confirm this amount again.")
+    if not (user.address_line or "").strip():
+        warnings.append(f"No street address on the user's profile: delivering to the {user.city} city centre. "
+                        "Tell the user and suggest adding their address in their Twiggy profile.")
     if over_budget:
         warnings.append(f"Total ₹{total} is over the user's default budget of ₹{user.default_budget}.")
     instr = ("Show this preview (items, quantities, total, ETA, address) to the user and ask them to reply 'yes'. "
@@ -123,6 +126,11 @@ def place_order(db: Session, user: User, confirmation_id: str, acknowledge_high_
         raise DomainError("INVALID_CONFIRMATION", "Unknown confirmation id. Call preview_order and get the user's yes first.")
     if preview.used_at is not None:
         raise Conflict("CONFIRMATION_USED", "This confirmation id was already used. Each preview can place one order.")
+    newer = db.scalar(select(OrderPreview.id).where(OrderPreview.user_id == user.id,
+                                                    OrderPreview.created_at > preview.created_at).limit(1))
+    if newer is not None:
+        raise Conflict("CONFIRMATION_SUPERSEDED", "A newer preview replaced this one (the cart or order changed). "
+                       "Use the confirmation_id from the latest preview_order, after the user confirms it.")
     if as_utc(preview.expires_at) <= utcnow():
         raise DomainError("CONFIRMATION_EXPIRED", "The confirmation id expired. Call preview_order again and re-confirm with the user.")
     if preview.requires_high_value_ack and not acknowledge_high_value:
@@ -189,11 +197,17 @@ def order_out(db: Session, order: Order) -> OrderOut:
     if order.status not in TERMINAL:
         elapsed = (utcnow() - created).total_seconds() / 60
         remaining = max(0, round(order.eta_minutes - elapsed))
+    dishes = {d.id: d for d in db.scalars(select(Dish).where(Dish.id.in_([i.dish_id for i in order.items])))}
+
+    def line(i) -> CartLine:
+        d = dishes.get(i.dish_id)
+        return CartLine(dish_id=i.dish_id, name=i.name, unit_price=i.unit_price, quantity=i.quantity,
+                        line_total=i.unit_price * i.quantity, veg_type=d.veg_type if d else "unknown",
+                        spice_level=d.spice_level if d else 0, allergens=list(d.allergens or []) if d else [])
+
     return OrderOut(
         order_id=order.id, status=order.status, restaurant_id=r.id, restaurant_name=r.name,  # type: ignore[arg-type]
-        items=[CartLine(dish_id=i.dish_id, name=i.name, unit_price=i.unit_price, quantity=i.quantity,
-                        line_total=i.unit_price * i.quantity, veg_type="", spice_level=1, allergens=[])
-               for i in order.items],
+        items=[line(i) for i in order.items],
         subtotal=order.subtotal, delivery_fee=order.delivery_fee, total=order.total, eta_minutes=order.eta_minutes,
         minutes_remaining=remaining, delivery_address=order.delivery_address, placed_at=created.isoformat(),
         status_history=list(order.status_history or []), cancellable=order.status in CANCELLABLE,

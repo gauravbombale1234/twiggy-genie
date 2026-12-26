@@ -120,9 +120,11 @@ def dish_issues(dish: Dish, diet: str, allergens: Iterable[str]) -> list[str]:
 
 def assert_dish_allowed(dish: Dish, diet: str, allergens: Iterable[str]) -> None:
     dv = diet_violation(dish, diet)
-    if dv:
-        raise GuardrailViolation("DIET_VIOLATION", dv, {"dish_id": dish.id, "diet": diet, "veg_type": dish.veg_type})
     conf = allergen_conflicts(dish, allergens)
+    if dv:
+        msg = dv + (f" It also contains {', '.join(conf)}, which this user must avoid." if conf else "")
+        raise GuardrailViolation("DIET_VIOLATION", msg, {"dish_id": dish.id, "diet": diet, "veg_type": dish.veg_type,
+                                                         "allergens": conf})
     if conf:
         raise GuardrailViolation(
             "ALLERGEN_CONFLICT",
